@@ -57,10 +57,10 @@ class PricingResponse(BaseModel):
 
 
 class CustomerInput(BaseModel):
-    name: str = Field(min_length=2, max_length=120)
-    phone: str = Field(min_length=6, max_length=25)
-    email: str = Field(min_length=5, max_length=120)
-    address: str = Field(min_length=5, max_length=400)
+    name: str = Field(min_length=1, max_length=120)
+    phone: str = Field(min_length=3, max_length=25)
+    email: str = Field(min_length=3, max_length=120)
+    address: str = Field(default="", max_length=400)
 
 
 class OrderCreateRequest(BaseModel):

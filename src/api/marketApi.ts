@@ -49,7 +49,10 @@ export async function createOrderApi(payload: {
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({ detail: 'Order creation failed' }));
-    throw new Error(err.detail || 'Order creation failed');
+    const msg = Array.isArray(err.detail)
+      ? err.detail.map((d: any) => `${d.loc?.slice(-1)[0] || 'field'}: ${d.msg}`).join(', ')
+      : err.detail || 'Order creation failed';
+    throw new Error(msg);
   }
   return res.json();
 }
