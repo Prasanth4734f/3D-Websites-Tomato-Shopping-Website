@@ -44,6 +44,8 @@ const FRAMES = [
 
 export default function SceneOneFarmArrival({ onExploreClick }: SceneOneProps) {
   const pinSectionRef = useRef<HTMLElement>(null);
+  const ambientCanvasRef = useRef<HTMLCanvasElement>(null);
+  const progressRef = useRef(0);
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
@@ -57,12 +59,74 @@ export default function SceneOneFarmArrival({ onExploreClick }: SceneOneProps) {
       pin: true,
       scrub: 0.45,
       onUpdate: (self) => {
+        progressRef.current = self.progress;
         setProgress(self.progress);
       },
     });
 
     return () => {
       trigger.kill();
+    };
+  }, []);
+
+  // Subtle 60fps golden-hour sun motes & road speed streaks so frames feel alive like video
+  useEffect(() => {
+    const canvas = ambientCanvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let rafId = 0;
+    const motes = Array.from({ length: 36 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: 1.2 + Math.random() * 2.4,
+      vx: -0.0008 - Math.random() * 0.0014,
+      vy: -0.0002 + Math.random() * 0.0004,
+      alpha: 0.15 + Math.random() * 0.35,
+    }));
+
+    const resize = () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    };
+    resize();
+    window.addEventListener('resize', resize);
+
+    const render = () => {
+      const w = canvas.width;
+      const h = canvas.height;
+      const p = progressRef.current;
+      ctx.clearRect(0, 0, w, h);
+
+      // Warm golden-hour sunbeam from top-left
+      const sunGrad = ctx.createRadialGradient(w * 0.18, h * 0.18, 20, w * 0.18, h * 0.18, w * 0.55);
+      sunGrad.addColorStop(0, 'rgba(255, 224, 166, 0.16)');
+      sunGrad.addColorStop(1, 'rgba(255, 224, 166, 0)');
+      ctx.fillStyle = sunGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      const speedBoost = p < 0.35 ? 2.4 : 0.7;
+      for (const m of motes) {
+        m.x += m.vx * speedBoost;
+        m.y += m.vy;
+        if (m.x < -0.02) m.x = 1.02;
+        if (m.y < -0.02) m.y = 1.02;
+        if (m.y > 1.02) m.y = -0.02;
+
+        ctx.fillStyle = `rgba(255, 238, 198, ${m.alpha})`;
+        ctx.beginPath();
+        ctx.arc(m.x * w, m.y * h, m.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      rafId = requestAnimationFrame(render);
+    };
+    rafId = requestAnimationFrame(render);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', resize);
     };
   }, []);
 
@@ -113,7 +177,17 @@ export default function SceneOneFarmArrival({ onExploreClick }: SceneOneProps) {
         );
       })}
 
-      {/* Warm Editorial Vignette */}
+      {/* Warm Editorial Vignette + Live Golden-Hour Dust & Motion Canvas */}
+      <canvas
+        ref={ambientCanvasRef}
+        style={{
+          position: 'absolute',
+          inset: 0,
+          width: '100%',
+          height: '100%',
+          pointerEvents: 'none',
+        }}
+      />
       <div
         style={{
           position: 'absolute',
