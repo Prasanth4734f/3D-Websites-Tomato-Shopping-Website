@@ -1,0 +1,109 @@
+:root {
+  --bg-cream: #f8f4ec;
+  --bg-warm: #efe7d6;
+  --ink-dark: #1d1a16;
+  --ink-muted: #645a4f;
+  --tomato-red: #d93829;
+  --tomato-deep: #a62217;
+  --leaf-green: #2f6b3b;
+  --kraft-paper: #d9be94;
+  --kraft-dark: #b69463;
+  --scale-lcd: #102a1d;
+  --scale-glow: #38e58d;
+  --card-glass: rgba(255, 252, 245, 0.9);
+  --border-soft: rgba(70, 50, 30, 0.14);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--bg-cream);
+  color: var(--ink-dark);
+}
+
+body {
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, .font-serif {
+  font-family: 'Fraunces', Georgia, serif;
+}
+
+.font-mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Custom Range / Touch Drag Lid Slider */
+.lid-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 36px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #e5dac6 0%, #f5c9b8 50%, #d93829 100%);
+  outline: none;
+  border: 2px solid #8a6c46;
+  touch-action: none;
+  cursor: grab;
+}
+
+.lid-slider:active {
+  cursor: grabbing;
+}
+
+.lid-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #fffaf0;
+  border: 3px solid #2f6b3b;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+  cursor: grab;
+}
+
+.lid-slider::-moz-range-thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #fffaf0;
+  border: 3px solid #2f6b3b;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+  cursor: grab;
+}
+
+/* Kraft Paper Tag Styling */
+.kraft-tag {
+  background:
+    radial-gradient(circle at 20% 20%, rgba(255,255,255,0.22), transparent 60%),
+    linear-gradient(135deg, #dfcaa2 0%, #cfa974 100%);
+  border: 1.5px dashed #7b5b34;
+  box-shadow: 0 8px 20px rgba(45, 30, 12, 0.16);
+  position: relative;
+}
+
+@keyframes lorryGlide {
+  0%, 100% { transform: scale(1.03) translate3d(0px, 0px, 0px); }
+  50% { transform: scale(1.055) translate3d(-6px, -2px, 0px); }
+}
+
+.lorry-drive-motion {
+  animation: lorryGlide 9s ease-in-out infinite;
+}
+
+@keyframes pulseSlow {
+  0%, 100% { transform: translateY(0px); opacity: 0.9; }
+  50% { transform: translateY(6px); opacity: 1; }
+}
+
+.animate-bounce-slow {
+  animation: pulseSlow 2s ease-in-out infinite;
+}
