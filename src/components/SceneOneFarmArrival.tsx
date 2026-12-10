@@ -9,6 +9,39 @@ interface SceneOneProps {
   onExploreClick: () => void;
 }
 
+const FRAMES = [
+  {
+    src: '/assets/lorry-moving.jpg',
+    alt: 'Harvest lorry loaded with tomatoes moving along a sunlit farm road',
+    caption: '01 · Harvested at Dawn on Our Tomato Farm',
+    origin: '55% 55%',
+  },
+  {
+    src: '/assets/lorry-arriving.jpg',
+    alt: 'Farm lorry pulling up beside sorting table lined with grey perforated crates',
+    caption: '02 · Lorry Arriving at the Sorting Facility',
+    origin: '50% 55%',
+  },
+  {
+    src: '/assets/lorry-tilting.jpg',
+    alt: 'Lorry hydraulic bed tilting as tomatoes slide down chute toward crates',
+    caption: '03 · Hydraulic Bed Tilting & Tailgate Opening',
+    origin: '50% 60%',
+  },
+  {
+    src: '/assets/lorry-pouring.jpg',
+    alt: 'Farm lorry pouring glossy ripe tomatoes into grey perforated agricultural crates',
+    caption: '04 · Pouring Fresh Tomatoes Into Perforated Crates',
+    origin: '50% 60%',
+  },
+  {
+    src: '/assets/market-trays.jpg',
+    alt: 'Grey perforated agricultural crates brimming with fresh red tomatoes on oak table',
+    caption: '05 · Ready at the Interactive Sorting Table',
+    origin: '50% 50%',
+  },
+];
+
 export default function SceneOneFarmArrival({ onExploreClick }: SceneOneProps) {
   const pinSectionRef = useRef<HTMLElement>(null);
   const [progress, setProgress] = useState(0);
@@ -20,9 +53,9 @@ export default function SceneOneFarmArrival({ onExploreClick }: SceneOneProps) {
     const trigger = ScrollTrigger.create({
       trigger: el,
       start: 'top top',
-      end: '+=2200',
+      end: '+=2600',
       pin: true,
-      scrub: 0.55,
+      scrub: 0.45,
       onUpdate: (self) => {
         setProgress(self.progress);
       },
@@ -33,32 +66,10 @@ export default function SceneOneFarmArrival({ onExploreClick }: SceneOneProps) {
     };
   }, []);
 
-  // Photorealistic 3-stage crossfade driven by GSAP ScrollTrigger
-  const stage1Opacity = progress < 0.34 ? 1 : Math.max(0, 1 - (progress - 0.34) / 0.16);
-  const stage2Opacity =
-    progress < 0.3
-      ? 0
-      : progress < 0.46
-        ? (progress - 0.3) / 0.16
-        : progress < 0.74
-          ? 1
-          : Math.max(0, 1 - (progress - 0.74) / 0.16);
-  const stage3Opacity = progress < 0.7 ? 0 : Math.min(1, (progress - 0.7) / 0.18);
-
-  // Smooth locked cinematic camera pan & push-in
-  const scale1 = 1.03 + progress * 0.16;
-  const translateX1 = -progress * 28;
-  const scale2 = 1.02 + Math.max(0, progress - 0.3) * 0.16;
-  const scale3 = 1.0 + Math.max(0, progress - 0.7) * 0.14;
-
-  const stageCaption =
-    progress < 0.15
-      ? '01 · Harvested at Dawn on Our Tomato Farm'
-      : progress < 0.45
-        ? '02 · Lorry Arriving From the Fields'
-        : progress < 0.8
-          ? '03 · Pouring Fresh Tomatoes Into Perforated Crates'
-          : '04 · Ready at the Interactive Sorting Table';
+  // Continuous 5-frame cross-dissolve interpolation
+  const scaled = progress * (FRAMES.length - 1);
+  const activeIdx = Math.min(FRAMES.length - 1, Math.floor(scaled));
+  const stageCaption = FRAMES[activeIdx].caption;
 
   return (
     <section
@@ -71,72 +82,36 @@ export default function SceneOneFarmArrival({ onExploreClick }: SceneOneProps) {
         background: '#161310',
       }}
     >
-      {/* Layer 1: Photorealistic Moving Lorry from Fields */}
-      <div
-        style={{
-          position: 'absolute',
-          inset: 0,
-          opacity: stage1Opacity,
-          overflow: 'hidden',
-        }}
-      >
-        <img
-          src="/assets/lorry-moving.jpg"
-          alt="Harvest lorry loaded with tomatoes moving along a sunlit farm road"
-          className="lorry-drive-motion"
-          style={{
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover',
-            transform: `scale(${scale1}) translate3d(${translateX1}px, 0, 0)`,
-            transformOrigin: '55% 55%',
-          }}
-        />
-      </div>
-
-      {/* Layer 2: Photorealistic Lorry Pouring Tomatoes into Grey Perforated Crates */}
-      <div
-        style={{
-          position: 'absolute',
-          inset: 0,
-          opacity: stage2Opacity,
-          overflow: 'hidden',
-        }}
-      >
-        <img
-          src="/assets/lorry-pouring.jpg"
-          alt="Farm lorry pouring glossy ripe tomatoes into grey perforated agricultural crates"
-          style={{
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover',
-            transform: `scale(${scale2})`,
-            transformOrigin: '50% 60%',
-          }}
-        />
-      </div>
-
-      {/* Layer 3: Photorealistic Filled Crates on Sorting Table */}
-      <div
-        style={{
-          position: 'absolute',
-          inset: 0,
-          opacity: stage3Opacity,
-          overflow: 'hidden',
-        }}
-      >
-        <img
-          src="/assets/market-trays.jpg"
-          alt="Grey perforated agricultural crates brimming with fresh red tomatoes on oak table"
-          style={{
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover',
-            transform: `scale(${scale3})`,
-            transformOrigin: '50% 50%',
-          }}
-        />
-      </div>
+      {FRAMES.map((frame, i) => {
+        const dist = Math.abs(scaled - i);
+        const opacity = Math.max(0, 1 - dist);
+        const zoom = 1.02 + Math.max(0, 1 - dist) * 0.08 + (i === 0 ? progress * 0.08 : 0);
+        return (
+          <div
+            key={frame.src}
+            style={{
+              position: 'absolute',
+              inset: 0,
+              opacity,
+              overflow: 'hidden',
+              pointerEvents: 'none',
+            }}
+          >
+            <img
+              src={frame.src}
+              alt={frame.alt}
+              className={i === 0 ? 'lorry-drive-motion' : undefined}
+              style={{
+                width: '100%',
+                height: '100%',
+                objectFit: 'cover',
+                transform: `scale(${zoom})`,
+                transformOrigin: frame.origin,
+              }}
+            />
+          </div>
+        );
+      })}
 
       {/* Warm Editorial Vignette */}
       <div
